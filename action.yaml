@@ -20,6 +20,18 @@ inputs:
     description: "The ref to tag and release. A ref with no prefix will be treated as a branch ref."
     required: false
     default: ${{ github.sha }}
+  release-name:
+    description: "The name to use for the release. If not specified, the version will be used."
+    required: false
+    default: ""
+  release-notes:
+    description: "The release notes to include for the release."
+    required: false
+    default: ""
+  generate-release-notes:
+    description: "If true, this will have GitHub generate the release notes. If true, GitHub automatically generates release notes and appends them to any notes provided in release-notes."
+    required: false
+    default: "true"
   summary:
     description: "If true, output a summary to the job summary"
     required: false
@@ -189,18 +201,35 @@ runs:
         inputs.dry-run != 'true'
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       env:
+        GENERATE_RELEASE_NOTES: ${{ inputs.generate-release-notes }}
+        RELEASE_BODY: ${{ inputs.release-notes }}
+        RELEASE_NAME: ${{ inputs.release-name }}
         VERSION: ${{ inputs.version }}
       with:
         script: |
+          const generateReleaseNotes = process.env['GENERATE_RELEASE_NOTES']?.toLowerCase() === 'true';
+          const releaseBody = process.env['RELEASE_BODY'];
+          let releaseName = process.env['RELEASE_NAME'];
           const version = process.env['VERSION'];
-          core.info(`Creating release: ${version}`);
-          await github.rest.repos.createRelease({
+
+          if (!releaseName?.trim()) {
+            releaseName = version;
+          }
+
+          const requestOpts = {
             owner: context.repo.owner,
             repo: context.repo.repo,
             tag_name: version,
-            name: version,
-            generate_release_notes: true
-          });
+            name: releaseName,
+            generate_release_notes: generateReleaseNotes
+          }
+
+          if(releaseBody?.trim()) {
+            requestOpts.body = releaseBody
+          }
+
+          core.info(`Creating release: ${version}`);
+          await github.rest.repos.createRelease(requestOpts);
 
     - name: Set output
       id: set-output
