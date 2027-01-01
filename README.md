@@ -36,10 +36,16 @@ Automatically create Git tags and GitHub releases for new versions
   with:
     # If true, skip creating tags and releases (useful for testing)
     dry-run: "false"
+    # If true, this will have GitHub generate the release notes. If true, GitHub automatically generates release notes and appends them to any notes provided in release-notes.
+    generate-release-notes: "true"
     # The previous version for the release
     previous-version: "v1.0.0"
     # The ref to tag and release. A ref with no prefix will be treated as a branch ref.
     ref: "${{ github.sha }}"
+    # The name to use for the release. If not specified, the version will be used.
+    release-name: "v1.0.0"
+    # The release notes to include for the release.
+    release-notes: "v1.0.0"
     # If true, output a summary to the job summary
     summary: "true"
     # The version for the release
@@ -51,8 +57,11 @@ Automatically create Git tags and GitHub releases for new versions
 | Name | Description | Required | Default |
 | ---- | ----------- | -------- | ------- |
 | `dry-run` | If true, skip creating tags and releases (useful for testing) | `false` | `false` |
+| `generate-release-notes` | If true, this will have GitHub generate the release notes. If true, GitHub automatically generates release notes and appends them to any notes provided in release-notes. | `false` | `true` |
 | `previous-version` | The previous version for the release | `false` | - |
 | `ref` | The ref to tag and release. A ref with no prefix will be treated as a branch ref. | `false` | `${{ github.sha }}` |
+| `release-name` | The name to use for the release. If not specified, the version will be used. | `false` | - |
+| `release-notes` | The release notes to include for the release. | `false` | - |
 | `summary` | If true, output a summary to the job summary | `false` | `true` |
 | `version` | The version for the release | `true` | - |
 
